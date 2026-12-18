@@ -133,6 +133,12 @@ Figures in the LessWrong post were generated and cleaned up from `six_models.ipy
 
 **Hardware.** Re-running from scratch needs enough GPU memory for the largest model in bf16 (Qwen3-32B, about 64 GB of weights). Models are run one at a time, each freed before the next loads, so a single GPU is enough; with `device_map="auto"` a model can also be split across several smaller GPUs. We cached the models in parallel, one 96–128 GB GPU per model, as Slurm array jobs to save time. Results and outputs (`outputs/`) are not in the repo, so the notebooks need the experiment scripts to be re-run first. Once activations are cached, Cave fitting and probe training run on CPU.
 
+## Contributing
+- **Bug reports and fixes** are welcome. Please open an issue to discuss any change before sending a pull request.
+- **Share your own Caves and probes** by pushing them to your own Hugging Face account (`platos-cave push --repo <your-hf-username>/<cave-name> --public`) and tagging them `platos-cave`.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup, how to report a bug, and what to put in a shared Cave's model card.
+
 ## Citation
 If you use this work, please cite the LessWrong post:
 ```bibtex

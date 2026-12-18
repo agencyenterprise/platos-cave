@@ -3,7 +3,7 @@
 
 **Write-up:** [LessWrong post](<LESSWRONG_POST_URL>). It is the most up-to-date description of the method and results.
 
-**Status:** This started as a research project at the AI Alignment Hackathon in Brazil (see [Acknowledgments](#acknowledgments)). The code is shared as is, to reproduce the post and as a starting point for building your own Cave. <STATUS: e.g. "We plan to maintain it and welcome issues and PRs" / "It is not actively maintained">
+**Status:** This started as a research project at the AI Alignment Hackathon in Brazil (see [Acknowledgments](#acknowledgments)). The code is shared as is, to reproduce the post and as a starting point for building your own Cave. We plan to maintain it and welcome issues and PRs.
 
 The platonic representation hypothesis for universal monitoring. We create `Plato's Cave` universal activation hub where we can register behavioral probes. We then can learn how to map an unseen model's activations into the Cave *without labels* and use the universal probe to detect the behavior in the unseen model.
 

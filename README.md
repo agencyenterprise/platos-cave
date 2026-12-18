@@ -1,16 +1,16 @@
 # Plato's Cave: A Universal Monitoring Hub
+
 **Authors:** Emma Rafkin, Emma Krentz, Tom Taylor ([AE Studio](https://ae.studio))
 
 **Write-up:** [LessWrong post](<LESSWRONG_POST_URL>). It is the most up-to-date description of the method and results.
 
 **Status:** This started as a research project at the AI Alignment Hackathon in Brazil (see [Acknowledgments](#acknowledgments)). The code is shared as is, to reproduce the post and as a starting point for building your own Cave. We plan to maintain it and welcome issues and PRs.
 
-The platonic representation hypothesis for universal monitoring. We create `Plato's Cave` universal activation hub where we can register behavioral probes. We then can learn how to map an unseen model's activations into the Cave *without labels* and use the universal probe to detect the behavior in the unseen model.
 
 ## Idea
 The [platonic representation hypothesis](https://arxiv.org/pdf/2405.07987) posits that model spaces are converging. Cross-model transferability has been shown to be [possible across models of different sizes](https://aclanthology.org/2025.acl-long.185/), and [Plato's key](https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key) showed that it can be done via a cheap rotation. 
 
-Can we find a universal representation space, register probes for misaligned concepts in that space, and then use those probes to monitor unseen models?
+We find a universal representation space, register probes for safety-related concepts in that space, and then use those probes to monitor unseen models.
 
 ![universal probes explainer](./assets/up.gif)
 

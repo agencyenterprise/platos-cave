@@ -1,0 +1,9 @@
+# U1: is the universal hub valid? Every 0.2 of depth (E1 used every 0.1), so each fold fits in one CPU job.
+# The hub's size comes from --anchors (default 5000, the headline hub).
+depths: [0.1, 0.3, 0.5, 0.7, 0.9]
+ks: [128, 256, 512, 1024]
+maps: [procrustes, ridge, random, identity]
+ridge_alphas: [0.0, 1.0, 10.0, 100.0, 1000.0, 10000.0]
+probe_c: 1.0
+# MMLU prompt formats (platos_cave/data/mmlu.py): the first one supplies the labels, so keep "full" first
+mmlu_formats: [full, no_instruction, question]

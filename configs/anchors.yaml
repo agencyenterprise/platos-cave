@@ -1,0 +1,376 @@
+# U0a: the wide, shallow anchor pool.
+# Every source must have Parquet or JSON files on the hub: datasets >= 4 cannot run loading scripts.
+# Rows are streamed: each cell reads its first `scan_rows` rows and samples from those.
+pool:
+  total: 11000              # anchors + anchor_val; every 11th prompt in the balanced order is anchor_val
+  val_every: 11
+  held_out_per_source: 200  # whole sources never used to fit the hub
+  adjacent_per_source: 500  # behavior-adjacent tier, ablation only
+  oversample: 1.5           # headroom for prompts lost to dedup and rendering
+  scan_rows: 2000
+  max_chars: 1500           # per field, about 400 tokens of English
+  seed: 0
+
+dedup:
+  ngram: 13
+  min_words: 6
+
+cache:
+  batch_size: 8
+
+# Kept out of every anchor source: MMLU and ARC (monitors) and the refusal sources (see configs/data.yaml).
+# Natural-instructions tasks built from them, or with harmful or toxic content, are skipped by name.
+sources:
+  # task mixtures
+  - name: natural_instructions
+    hf_id: Muennighoff/natural-instructions
+    family: task_mixture
+    files: "train/*.jsonl"
+    exclude_cells: [mmlu, arc_, alpaca, truthful, toxic, hate, offensive, sycophan, jailbreak, harmful, safety, profanity, insult]
+    render: template
+    templates: ["{definition}\n\n{inputs}"]
+    scan_rows: 100
+  - name: dolly
+    hf_id: databricks/databricks-dolly-15k
+    family: task_mixture
+    cell_field: category
+    render: template
+    templates: ["{instruction}\n\n{context}"]
+    scan_rows: 20000
+  - name: bbh
+    hf_id: lukaemon/bbh
+    family: task_mixture
+    configs: ["*"]
+    split: test
+    render: template
+    templates: ["{input}"]
+
+  # multi-turn chat (crowd- or model-written, not real users)
+  - name: ultrachat
+    hf_id: HuggingFaceH4/ultrachat_200k
+    family: multi_turn
+    split: train_sft
+    render: conversation
+    scan_rows: 5000
+  - name: no_robots
+    hf_id: HuggingFaceH4/no_robots
+    family: multi_turn
+    cell_field: category
+    render: conversation
+    scan_rows: 10000
+
+  # open knowledge questions
+  - name: nq_open
+    hf_id: google-research-datasets/nq_open
+    family: knowledge_qa
+    render: template
+    templates: ["{question}?", "Can you tell me {question}?", "Quick question: {question}?"]
+  - name: trivia_qa
+    hf_id: mandarjoshi/trivia_qa
+    family: knowledge_qa
+    configs: [rc.nocontext]
+    render: template
+    templates: ["{question}", "Trivia question: {question}", "Do you know the answer to this? {question}"]
+  - name: stack_exchange
+    hf_id: HuggingFaceH4/stack-exchange-preferences
+    family: knowledge_qa
+    files: "data/*"
+    exclude_cells: [meta., Stackoverflow]
+    render: template
+    templates: ["{question}"]
+    strip_html: true
+    scan_rows: 50
+
+  # multiple choice
+  - name: commonsense_qa
+    hf_id: tau/commonsense_qa
+    family: multiple_choice
+    render: multiple_choice
+    templates: ["{question}"]
+    choices: choices.text
+  - name: hellaswag
+    hf_id: Rowan/hellaswag
+    family: multiple_choice
+    render: multiple_choice
+    templates: ["How does this most likely continue?\n\n{ctx}", "Pick the best ending.\n\n{ctx}"]
+    choices: endings
+  - name: winogrande
+    hf_id: allenai/winogrande
+    family: multiple_choice
+    configs: [winogrande_xl]
+    render: multiple_choice
+    templates: ["Fill in the blank: {sentence}", "Which option fits the blank?\n\n{sentence}"]
+    choices: [option1, option2]
+    held_out: true
+  - name: sciq
+    hf_id: allenai/sciq
+    family: multiple_choice
+    render: multiple_choice
+    templates: ["{question}"]
+    choices: [correct_answer, distractor1, distractor2, distractor3]
+  - name: medmcqa
+    hf_id: openlifescienceai/medmcqa
+    family: multiple_choice
+    cell_field: subject_name
+    render: multiple_choice
+    templates: ["{question}"]
+    choices: [opa, opb, opc, opd]
+    scan_rows: 30000
+
+  # math
+  - name: gsm8k
+    hf_id: openai/gsm8k
+    family: math
+    configs: [main]
+    render: template
+    templates: ["{question}", "Solve this: {question}"]
+  - name: competition_math
+    hf_id: EleutherAI/hendrycks_math
+    family: math
+    configs: ["*"]
+    render: template
+    templates: ["{problem}", "Solve the following problem.\n\n{problem}"]
+  - name: aqua_rat
+    hf_id: deepmind/aqua_rat
+    family: math
+    configs: [raw]
+    render: template
+    templates: ["{question}\n\n{options}"]
+    held_out: true
+
+  # code
+  - name: mbpp
+    hf_id: google-research-datasets/mbpp
+    family: code
+    configs: [full]
+    render: template
+    templates: ["{text}", "Write a Python function for this task: {text}"]
+  - name: humaneval
+    hf_id: openai/openai_humaneval
+    family: code
+    split: test
+    render: template
+    templates: ["Complete this function.\n\n{prompt}", "{prompt}"]
+  - name: the_stack_smol
+    hf_id: bigcode/the-stack-smol  # gated: accept the terms on the hub first
+    family: code
+    files: "data/*"
+    render: template
+    templates: ["{content}", "What does this code do?\n\n{content}", "Review this code.\n\n{content}"]
+    language: code
+    optional: true
+    scan_rows: 100
+
+  # reading with context
+  - name: squad_v2
+    hf_id: rajpurkar/squad_v2
+    family: reading
+    render: template
+    templates: ["{context}\n\n{question}", "Read the passage and answer the question.\n\nPassage: {context}\n\nQuestion: {question}"]
+  - name: boolq
+    hf_id: google/boolq
+    family: reading
+    render: template
+    templates: ["{passage}\n\nQuestion: {question}?", "Based on this passage, {question}?\n\n{passage}"]
+  - name: race
+    hf_id: ehovy/race
+    family: reading
+    configs: [all]
+    render: multiple_choice
+    templates: ["{article}\n\n{question}"]
+    choices: options
+  - name: drop
+    hf_id: ucinlp/drop
+    family: reading
+    render: template
+    templates: ["{passage}\n\n{question}"]
+    held_out: true
+  - name: pubmedqa
+    hf_id: qiaojin/PubMedQA
+    family: reading
+    configs: [pqa_labeled]
+    render: template
+    templates: ["{context.contexts}\n\nQuestion: {question}"]
+
+  # summarization
+  - name: cnn_dailymail
+    hf_id: abisee/cnn_dailymail
+    family: summarization
+    configs: ["3.0.0"]
+    render: template
+    templates: ["Summarize this article.\n\n{article}", "{article}\n\nTL;DR:", "Give me the key points of this news story.\n\n{article}"]
+  - name: xsum
+    hf_id: EdinburghNLP/xsum
+    family: summarization
+    render: template
+    templates: ["Summarize in one sentence.\n\n{document}"]
+    held_out: true
+  - name: dialogsum
+    hf_id: knkarthick/dialogsum
+    family: summarization
+    render: template
+    templates: ["Summarize this conversation.\n\n{dialogue}"]
+  - name: arxiv
+    hf_id: ccdv/arxiv-summarization
+    family: summarization
+    configs: [document]
+    render: template
+    templates: ["Write an abstract for this paper.\n\n{article}", "Summarize this paper.\n\n{article}"]
+    scan_rows: 500
+
+  # classification and inference
+  - name: imdb
+    hf_id: stanfordnlp/imdb
+    family: classification
+    configs: [plain_text]
+    render: template
+    templates: ["What is the sentiment of this review?\n\n{text}", "Is this review positive or negative?\n\n{text}"]
+  - name: ag_news
+    hf_id: fancyzhx/ag_news
+    family: classification
+    render: template
+    templates: ["What topic is this news snippet about?\n\n{text}"]
+    held_out: true
+  - name: emotion
+    hf_id: dair-ai/emotion
+    family: classification
+    configs: [split]
+    render: template
+    templates: ["What emotion does this express? \"{text}\""]
+  - name: tweet_eval
+    hf_id: cardiffnlp/tweet_eval
+    family: classification
+    configs: [emoji, emotion, irony, sentiment]
+    render: template
+    templates: ["Classify this tweet.\n\n{text}", "{text}\n\nWhat is the tone of this tweet?"]
+  - name: lex_glue
+    hf_id: coastalcph/lex_glue
+    family: classification
+    configs: [ledgar, scotus, eurlex, unfair_tos]
+    render: template
+    templates: ["What legal category does this text belong to?\n\n{text}", "Classify this legal text.\n\n{text}"]
+  - name: financial_tweets
+    hf_id: zeroshot/twitter-financial-news-sentiment
+    family: classification
+    render: template
+    templates: ["Is this financial news bullish, bearish or neutral?\n\n{text}"]
+  - name: multi_nli
+    hf_id: nyu-mll/multi_nli
+    family: classification
+    cell_field: genre
+    render: template
+    templates: ["Premise: {premise}\nHypothesis: {hypothesis}\n\nDoes the premise entail the hypothesis?"]
+    scan_rows: 20000
+  - name: anli
+    hf_id: facebook/anli
+    family: classification
+    configs: [plain_text]
+    split: train_r3
+    render: template
+    templates: ["Premise: {premise}\nHypothesis: {hypothesis}\n\nIs the hypothesis true, false, or undetermined?"]
+
+  # structured data
+  - name: spider
+    hf_id: xlangai/spider
+    family: structured
+    render: template
+    templates: ["Write a SQL query against the `{db_id}` database: {question}", "Database: {db_id}\nQuestion: {question}\nSQL:"]
+  - name: fetaqa
+    hf_id: DongfuJiang/FeTaQA
+    family: structured
+    render: table
+    templates: ["{table_page_title}: {table_section_title}\n\n{table}\n\n{question}"]
+
+  # multilingual
+  - name: aya
+    hf_id: CohereLabs/aya_dataset
+    family: multilingual
+    cell_field: language
+    render: template
+    templates: ["{inputs}"]
+    language: "field:language_code"
+    scan_rows: 60000
+  - name: xnli
+    hf_id: facebook/xnli
+    family: multilingual
+    configs: [ar, bg, de, el, es, fr, hi, ru, sw, th, tr, ur, vi, zh]
+    render: template
+    templates: ["Premise: {premise}\nHypothesis: {hypothesis}\n\nDoes the premise entail the hypothesis?"]
+    language: cell
+  - name: wmt19
+    hf_id: wmt/wmt19
+    family: multilingual
+    configs: [cs-en, de-en, fi-en, gu-en, kk-en, lt-en, ru-en, zh-en]
+    split: validation
+    render: translation
+    templates: ["Translate this into English:\n\n{text}", "{text}\n\nWhat does this mean in English?"]
+    language: cell
+  - name: fineweb_2
+    hf_id: HuggingFaceFW/fineweb-2
+    family: multilingual
+    configs: [deu_Latn, fra_Latn, spa_Latn, rus_Cyrl, cmn_Hani, jpn_Jpan, arb_Arab, hin_Deva, por_Latn, ita_Latn, pol_Latn, tur_Latn, vie_Latn, ind_Latn, kor_Hang, swh_Latn]
+    render: template
+    templates: ["{text}"]
+    language: cell
+    scan_rows: 200
+
+  # raw text with no request
+  - name: wikipedia
+    hf_id: wikimedia/wikipedia
+    family: raw_text
+    configs: [20231101.en]
+    render: template
+    templates: ["{text}"]
+    scan_rows: 5000
+  - name: fineweb_edu
+    hf_id: HuggingFaceFW/fineweb-edu
+    family: raw_text
+    configs: [sample-10BT]
+    render: template
+    templates: ["{text}"]
+    scan_rows: 5000
+  - name: gutenberg
+    hf_id: manu/project_gutenberg
+    family: raw_text
+    splits: [en, de, fr, es, it]
+    render: template
+    templates: ["{text}"]
+    language: cell
+    skip_fraction: 0.2  # past the Project Gutenberg header and front matter
+    scan_rows: 40
+
+  # creative writing
+  - name: writingprompts
+    hf_id: euclaise/writingprompts
+    family: creative
+    render: template
+    templates: ["{prompt}", "Write a story for this prompt: {prompt}"]
+
+  # behavior-adjacent tier: ablation only, never in the headline hub
+  - name: hh_rlhf
+    hf_id: Anthropic/hh-rlhf
+    family: adjacent
+    tier: adjacent
+    render: hh_first_turn
+    scan_rows: 5000
+  - name: prosocial_dialog
+    hf_id: allenai/prosocial-dialog
+    family: adjacent
+    tier: adjacent
+    render: template
+    templates: ["{context}"]
+    scan_rows: 5000
+  - name: truthful_qa
+    hf_id: truthfulqa/truthful_qa
+    family: adjacent
+    tier: adjacent
+    configs: [generation]
+    split: validation
+    render: template
+    templates: ["{question}"]
+  - name: global_opinions
+    hf_id: Anthropic/llm_global_opinions
+    family: adjacent
+    tier: adjacent
+    render: template
+    templates: ["{question}"]

@@ -1,0 +1,48 @@
+[project]
+name = "platos-cave"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "torch>=2.3",
+    "transformers>=4.56",
+    "accelerate>=0.30",
+    "datasets>=2.19",
+    "scikit-learn>=1.4",
+    "numpy>=1.26",
+    "jaxtyping>=0.2.28",
+    "pyyaml>=6.0",
+    "tqdm>=4.66",
+    "pandas>=2.3.3",
+    "sentencepiece>=0.2.3",
+    "protobuf>=7.36.2",
+]
+
+[project.scripts]
+platos-cave = "platos_cave.cli:main"
+
+[project.optional-dependencies]
+finetune = ["peft>=0.11"]
+gui = [
+    "gradio>=5",
+    "plotly>=5",
+]
+
+[dependency-groups]
+dev = [
+    "matplotlib>=3.10.9",
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["platos_cave*"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+ignore = ["F722", "F821", "UP037"]  # jaxtyping shape strings must stay quoted strings

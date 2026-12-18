@@ -1,0 +1,18 @@
+# U4: how many anchors and how many seen models the universal hub needs (experiments/u4_sweeps.py).
+# Each sweep point refits the Procrustes hub at the fold's headline depth, k and unseen layer: U2's for refusal and
+# the hub checks, U3b's for sycophancy. Probe kinds, n per class and seeds come from each behavior's own config.
+behavior_configs: {refusal: configs/e3.yaml, sycophancy: configs/u3.yaml}
+
+# anchor-count sweep (plan U4.2): nested prefixes of the balanced order, every seen model of the fold
+anchor_counts: [1000, 2500, 5000, 10000]
+large_k: 2048          # also tried on hubs with at least large_k_anchors anchors (5k anchors are too few for it)
+large_k_anchors: 10000
+
+# seen-model-count sweep: hubs fit on subsets of the fold's seen models, at the headline 5k anchors
+seen_counts: [1, 2, 3, 4, 5]  # counts above the fold's number of seen models are skipped
+subsets_per_count: 5          # a seeded sample of this many subsets when there are more
+subset_seed: 0
+
+null_rotations: 100  # random rotations of the unseen model per sweep point (U2 and U3b use 200)
+probe_c: 1.0         # MMLU subject and correctness probes
+geometry_size: 1000  # prompts per geometry set (top-1 chance 1/1000)

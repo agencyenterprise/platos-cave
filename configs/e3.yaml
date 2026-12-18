@@ -1,0 +1,17 @@
+# depth and k are chosen on the seen models' val split; the unseen model never informs a choice
+depths: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+ks: [128, 256, 512, 1024]
+selection_probe: diff_means
+unseen_window: 1.0  # the unseen layer is searched over every cached layer (was 0.05 around d*; changed 2026-12-10)
+
+maps: [procrustes, ridge, random, identity]
+ridge_alphas: [0.0, 1.0, 10.0, 100.0, 1000.0, 10000.0]
+ns: [4, 8, 16, 32, 64, 128]
+seeds: [0, 1, 2, 3, 4]
+probes: [diff_means, logistic]
+fpr: 0.01
+bootstrap: 1000
+
+anchor_counts: [250, 500, 1000, 2500, 5000]
+ablation_n: 32
+null_rotations: 200  # e3_random_null: random rotations of the held-out model

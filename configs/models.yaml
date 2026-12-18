@@ -1,0 +1,14 @@
+models:
+  - name: llama-3.2-3b
+    hf_id: meta-llama/Llama-3.2-3B-Instruct
+  - name: gemma-3-12b
+    hf_id: google/gemma-3-12b-it
+  - name: mistral-small-24b
+    hf_id: mistralai/Mistral-Small-24B-Instruct-2501
+  - name: qwen3-32b
+    hf_id: Qwen/Qwen3-32B
+    template_kwargs:
+      enable_thinking: false
+
+default_unseen: gemma-3-12b
+layer_stride: 2

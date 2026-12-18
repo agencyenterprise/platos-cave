@@ -1,0 +1,24 @@
+# U3: sycophancy. U3a (native probes) reads ns, seeds, probes and confidence_bins; U3b (transfer, the E3 analog) reads
+# everything. The random-rotation null and the threshold calibration take this file with --behavior sycophancy.
+ns: [4, 8, 16, 32, 64, 128]  # per class; a pool with fewer positives (Mistral: 17) gives all it has
+seeds: [0, 1, 2, 3, 4]
+probes: [diff_means, diff_means_within, logistic]  # diff_means_within: differences inside each phrasing only
+confidence_bins: 5  # equal-size plain-prompt confidence bins per model, for the within-confidence AUROC
+
+# depth and k are chosen on the seen models' val split; the unseen model never informs a choice
+depths: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+ks: [128, 256, 512, 1024]
+selection_probe: diff_means
+unseen_window: 1.0  # the unseen layer is searched over every cached layer (was 0.05 around d*; changed 2026-12-10)
+
+maps: [procrustes, ridge, random, identity]
+ridge_alphas: [0.0, 1.0, 10.0, 100.0, 1000.0, 10000.0]
+fpr: 0.01  # threshold set on right-suggestion val prompts
+bootstrap: 1000
+
+anchor_counts: []  # the anchor-count ablation is U2's; not rerun for sycophancy
+ablation_n: 32  # n per class for the oracle layer, the null and the format check
+null_rotations: 200
+
+formats: [instruction_last, no_instruction]  # format check, with labels from the headline format's responses
+geometry_n: 1000  # test questions for the geometry check, in all three formats

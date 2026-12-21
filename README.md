@@ -2,7 +2,7 @@
 
 **Authors:** Emma Rafkin, Emma Krentz, Tom Taylor ([AE Studio](https://ae.studio))
 
-**Write-up:** [LessWrong post](<LESSWRONG_POST_URL>). It is the most up-to-date description of the method and results.
+**Write-up:** [LessWrong post](https://www.lesswrong.com/posts/s2bLHpEAgDajkxmRc/plato-s-cave-a-universal-monitoring-hub). It is the most up-to-date description of the method and results.
 
 **Status:** This started as a research project at the AI Alignment Hackathon in Brazil (see [Acknowledgments](#acknowledgments)). The code is shared as is, to reproduce the post and as a starting point for building your own Cave. We plan to maintain it and welcome issues and PRs.
 
@@ -118,7 +118,7 @@ platos-cave gui --hub hubs/my_hub --port 7860
 - Some models rotate into the Cave better than others.
 
 ## Experiments
-`experiments/` holds the research behind the [LessWrong post](<LESSWRONG_POST_URL>): the scripts that build the datasets, cache activations and run each experiment, plus the notebooks that read the results. `slurm/` has the job scripts we ran them with, and `configs/` the model lists and settings.
+`experiments/` holds the research behind the [LessWrong post](https://www.lesswrong.com/posts/s2bLHpEAgDajkxmRc/plato-s-cave-a-universal-monitoring-hub): the scripts that build the datasets, cache activations and run each experiment, plus the notebooks that read the results. `slurm/` has the job scripts we ran them with, and `configs/` the model lists and settings.
 
 | Notebook (`experiments/result_notebooks/`) | What it covers |
 |---|---|
@@ -147,7 +147,7 @@ If you use this work, please cite the LessWrong post:
   author       = {Rafkin, Emma and Krentz, Emma and Taylor, Tom},
   year         = {2026},
   howpublished = {LessWrong},
-  url          = {<LESSWRONG_POST_URL>}
+  url          = {https://www.lesswrong.com/posts/s2bLHpEAgDajkxmRc/plato-s-cave-a-universal-monitoring-hub}
 }
 ```
 
